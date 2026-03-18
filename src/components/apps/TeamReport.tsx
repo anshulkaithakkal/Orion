@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { BarChart3, Trophy, AlertTriangle, Lightbulb, CalendarDays, Copy, X } from "lucide-react";
 import { useWindows } from "@/contexts/WindowContext";
+import TypingIndicator from "@/components/ui/TypingIndicator";
 
 const REPORT_SECTIONS = [
   {
@@ -162,10 +163,7 @@ const TeamReport = () => {
       {/* Content */}
       <div className="rounded-lg bg-[hsl(215_28%_7%)] border border-steel-border p-4 min-h-[200px]">
         {loading ? (
-          <div className="flex items-center gap-3 py-8 justify-center">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs text-muted-foreground">Orion AI is writing your team report...</span>
-          </div>
+          <TypingIndicator />
         ) : (
           <div className="space-y-4">{renderContent()}</div>
         )}
