@@ -60,7 +60,8 @@ const ShieldOverlay = ({ onDone }: { onDone: () => void }) => {
   }, [onDone]);
 
   return (
-    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-background/70"
+    <div className="absolute inset-0 z-[50] flex flex-col items-center justify-center bg-background/70 cursor-pointer"
+      onClick={onDone}
       style={{ animation: "shield-flash 1.4s ease-in-out forwards" }}>
       <div className="flex flex-col items-center gap-4" style={{ animation: "shield-icon-enter 1.4s ease-out forwards" }}>
         <div className="relative">

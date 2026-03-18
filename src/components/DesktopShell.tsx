@@ -9,6 +9,8 @@ import AIInbox from "@/components/apps/AIInbox";
 import CommandCenter from "@/components/apps/CommandCenter";
 import DigestRouter from "@/components/apps/DigestRouter";
 import AdminPanel from "@/components/apps/AdminPanel";
+import OrionAssistant from "@/components/apps/OrionAssistant";
+import SettingsPanel from "@/components/apps/SettingsPanel";
 import { useUser } from "@/contexts/UserContext";
 import { useWindows } from "@/contexts/WindowContext";
 import { useNotifications } from "@/contexts/NotificationContext";
@@ -30,6 +32,8 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
   "command-center": <CommandCenter />,
   digest: <DigestRouter />,
   admin: <AdminPanel />,
+  orion: <OrionAssistant />,
+  settings: <SettingsPanel />,
 };
 
 const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) => {
@@ -80,13 +84,11 @@ const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) 
       </div>
 
       <div className="absolute inset-0 z-20 pointer-events-none">
-        <div className="relative w-full h-full pointer-events-auto">
-          {windows.map((win) => (
-            <AppWindow key={win.id} window={win}>
-              {APP_CONTENT[win.id] || undefined}
-            </AppWindow>
-          ))}
-        </div>
+        {windows.map((win) => (
+          <AppWindow key={win.id} window={win}>
+            {APP_CONTENT[win.id] || undefined}
+          </AppWindow>
+        ))}
       </div>
 
       <NotificationTray />
