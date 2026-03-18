@@ -5,11 +5,12 @@ import { Minus, Square, X } from "lucide-react";
 interface AppWindowProps {
   window: WindowState;
   children?: React.ReactNode;
+  noPadding?: boolean;
 }
 
 const DOCK_HEIGHT = 52;
 
-const AppWindow = ({ window: win, children }: AppWindowProps) => {
+const AppWindow = ({ window: win, children, noPadding }: AppWindowProps) => {
   const { closeWindow, minimizeWindow, maximizeWindow, focusWindow, updateWindowPosition, updateWindowSize } =
     useWindows();
 
@@ -73,7 +74,7 @@ const AppWindow = ({ window: win, children }: AppWindowProps) => {
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-auto p-4">
+        <div className={`flex-1 overflow-auto ${noPadding ? "" : "p-4"}`} style={{ minHeight: 0 }}>
           {children || (
             <div className="flex items-center justify-center h-full">
               <p className="text-muted-foreground/60 text-sm">
