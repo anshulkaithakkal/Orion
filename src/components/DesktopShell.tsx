@@ -32,6 +32,7 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
   focus: <FocusDashboard />,
   "ai-inbox": <AIInbox />,
   "command-center": <CommandCenter />,
+  messages: <OrionMessages />,
   digest: <DigestRouter />,
   admin: <AdminPanel />,
   orion: <OrionAssistant />,
