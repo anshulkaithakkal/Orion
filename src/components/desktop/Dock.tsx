@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useUser } from "@/contexts/UserContext";
 import { useWindows } from "@/contexts/WindowContext";
 import { DESKTOP_APPS } from "@/config/apps";
+import { Shield } from "lucide-react";
 
 const ROLE_LABELS: Record<string, string> = {
   engineer: "Engineer",
@@ -30,34 +31,35 @@ const Dock = () => {
   const openWindowIds = windows.map((w) => w.id);
 
   return (
-    <div className="absolute bottom-0 left-0 right-0 z-50 h-14 bg-surface/80 backdrop-blur-xl border-t border-steel-border flex items-center justify-between px-4">
+    <div className="absolute bottom-0 left-0 right-0 z-50 h-[52px] bg-[hsl(222_47%_8%/0.9)] backdrop-blur-xl border-t border-steel-border flex items-center justify-between px-5">
       {/* Left: Orion Shield */}
       <div className="flex items-center gap-2 min-w-[180px]">
-        <span className="text-sm">⬡</span>
-        <span className="text-[10px] font-display font-semibold tracking-wider text-foreground uppercase">
-          Orion Shield:
+        <Shield className="w-3.5 h-3.5 text-muted-foreground" />
+        <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+          Orion Shield
         </span>
-        <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+        <span className="relative flex h-1.5 w-1.5">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
+          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
         </span>
-        <span className="text-[10px] text-primary font-medium">Active</span>
+        <span className="text-[10px] text-primary/80 font-medium">Active</span>
       </div>
 
       {/* Center: App Icons */}
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-0.5">
         {DESKTOP_APPS.map((app) => {
           const isOpen = openWindowIds.includes(app.id);
+          const Icon = app.icon;
           return (
             <button
               key={app.id}
               onClick={() =>
-                isOpen ? focusWindow(app.id) : openWindow(app.id, app.title, app.emoji)
+                isOpen ? focusWindow(app.id) : openWindow(app.id, app.title)
               }
-              className="relative w-9 h-9 flex items-center justify-center rounded-lg hover:bg-muted/50 transition-all duration-150 cursor-pointer text-base"
+              className="relative w-9 h-9 flex items-center justify-center rounded-lg hover:bg-muted/40 transition-all duration-150 cursor-pointer"
               title={app.title}
             >
-              {app.emoji}
+              <Icon className={`w-4 h-4 ${isOpen ? "text-foreground" : "text-muted-foreground"} transition-colors`} />
               {isOpen && (
                 <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary" />
               )}
@@ -67,12 +69,12 @@ const Dock = () => {
       </div>
 
       {/* Right: Clock + User */}
-      <div className="flex items-center gap-3 min-w-[180px] justify-end">
-        <span className="text-xs text-muted-foreground font-mono tabular-nums">{timeStr}</span>
+      <div className="flex items-center gap-4 min-w-[180px] justify-end">
+        <span className="text-[11px] text-muted-foreground font-mono tabular-nums">{timeStr}</span>
         {user && (
           <div className="flex items-center gap-2">
-            <span className="text-xs text-foreground font-medium">{user.name}</span>
-            <span className="text-[9px] px-1.5 py-0.5 rounded bg-primary/20 text-primary font-display font-semibold tracking-wider uppercase">
+            <span className="text-[11px] text-foreground/80 font-medium">{user.name}</span>
+            <span className="text-[9px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium tracking-wider uppercase">
               {ROLE_LABELS[user.role] || user.role}
             </span>
           </div>
