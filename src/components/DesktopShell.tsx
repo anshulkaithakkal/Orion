@@ -18,7 +18,7 @@ interface DesktopShellProps {
 }
 
 const IC_ROLES = ["engineer", "analyst", "designer"];
-const LEAD_ROLES = ["team-lead"];
+const LEAD_ROLES = ["lead"];
 
 const APP_CONTENT: Record<string, React.ReactNode> = {
   focus: <FocusDashboard />,
