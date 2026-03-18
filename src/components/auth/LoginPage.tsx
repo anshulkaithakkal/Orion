@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { Shield, Loader2, ArrowLeft } from "lucide-react";
+import { Shield, Loader2, ArrowLeft, Eye, EyeOff } from "lucide-react";
 
 interface LoginPageProps {
   onDemoMode: () => void;
@@ -10,6 +10,7 @@ const LoginPage = ({ onDemoMode }: LoginPageProps) => {
   const { signIn } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -26,7 +27,6 @@ const LoginPage = ({ onDemoMode }: LoginPageProps) => {
       setError("Invalid username or password");
       setLoading(false);
     }
-    // On success, AuthContext will update and trigger navigation
   };
 
   return (
@@ -77,14 +77,23 @@ const LoginPage = ({ onDemoMode }: LoginPageProps) => {
             <label className="block text-[10px] text-muted-foreground font-display tracking-widest uppercase mb-2">
               Password
             </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password..."
-              autoComplete="current-password"
-              className="w-full bg-surface border border-steel-border rounded-lg text-foreground text-sm py-2.5 px-4 placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 focus:shadow-[0_0_12px_hsl(var(--primary)/0.1)] transition-all duration-200"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password..."
+                autoComplete="current-password"
+                className="w-full bg-surface border border-steel-border rounded-lg text-foreground text-sm py-2.5 px-4 pr-10 placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 focus:shadow-[0_0_12px_hsl(var(--primary)/0.1)] transition-all duration-200"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           {error && (
