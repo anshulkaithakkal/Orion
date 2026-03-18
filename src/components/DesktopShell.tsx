@@ -32,6 +32,8 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
   "command-center": <CommandCenter />,
   digest: <DigestRouter />,
   admin: <AdminPanel />,
+  orion: <OrionAssistant />,
+  settings: <SettingsPanel />,
 };
 
 const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) => {
