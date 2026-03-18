@@ -1,5 +1,5 @@
 import { LucideIcon } from "lucide-react";
-import { Bot, Crosshair, Users, Newspaper, LayoutDashboard, ShieldCheck, Sparkles, Settings, MessageCircle } from "lucide-react";
+import { Bot, Crosshair, Users, Newspaper, LayoutDashboard, ShieldCheck, Sparkles, Settings, MessageCircle, CalendarDays } from "lucide-react";
 
 export interface AppConfig {
   id: string;
