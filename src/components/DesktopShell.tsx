@@ -1,9 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import StarField from "@/components/StarField";
 import DesktopIcon from "@/components/desktop/DesktopIcon";
 import AppWindow from "@/components/desktop/AppWindow";
 import Dock from "@/components/desktop/Dock";
 import NotificationTray from "@/components/desktop/NotificationTray";
+import FocusDashboard from "@/components/apps/FocusDashboard";
 import { useUser } from "@/contexts/UserContext";
 import { useWindows } from "@/contexts/WindowContext";
 import { useNotifications } from "@/contexts/NotificationContext";
@@ -14,21 +15,40 @@ interface DesktopShellProps {
   role: string;
 }
 
+const IC_ROLES = ["engineer", "analyst", "designer"];
+
+const APP_CONTENT: Record<string, React.ReactNode> = {
+  focus: <FocusDashboard />,
+};
+
 const DesktopShell = ({ userName, role }: DesktopShellProps) => {
   const { setUser } = useUser();
   const { windows, openWindow } = useWindows();
   const { addNotification } = useNotifications();
+  const hasAutoOpened = useRef(false);
 
   useEffect(() => {
     setUser({ name: userName, role });
   }, [userName, role, setUser]);
 
+  // Welcome notification
   useEffect(() => {
     const timer = setTimeout(() => {
       addNotification("Welcome to Orion, " + userName + ". Your workspace is ready.");
     }, 1200);
     return () => clearTimeout(timer);
   }, [userName, addNotification]);
+
+  // Auto-open Focus Dashboard for IC roles
+  useEffect(() => {
+    if (IC_ROLES.includes(role) && !hasAutoOpened.current) {
+      hasAutoOpened.current = true;
+      const timer = setTimeout(() => {
+        openWindow("focus", "Focus Mode");
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, [role, openWindow]);
 
   return (
     <div className="relative h-screen w-screen bg-background overflow-hidden animate-boot-in">
@@ -50,7 +70,9 @@ const DesktopShell = ({ userName, role }: DesktopShellProps) => {
       <div className="absolute inset-0 z-20 pointer-events-none">
         <div className="relative w-full h-full pointer-events-auto">
           {windows.map((win) => (
-            <AppWindow key={win.id} window={win} />
+            <AppWindow key={win.id} window={win}>
+              {APP_CONTENT[win.id] || undefined}
+            </AppWindow>
           ))}
         </div>
       </div>
