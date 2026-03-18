@@ -1,5 +1,5 @@
 import { Check, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import StarField from "@/components/StarField";
 import SiteHeader from "@/components/marketing/SiteHeader";
 import SiteFooter from "@/components/marketing/SiteFooter";
@@ -73,7 +73,9 @@ const PLANS = [
   },
 ];
 
-const Pricing = () => (
+const Pricing = () => {
+  const navigate = useNavigate();
+  return (
   <div className="relative min-h-screen bg-background overflow-hidden">
     <StarField />
     <SiteHeader />
@@ -123,6 +125,7 @@ const Pricing = () => (
               </ul>
 
               <button
+                onClick={() => plan.name === "Enterprise" ? window.location.href = "mailto:sales@orion.app" : navigate("/app")}
                 className={`w-full py-2.5 rounded-lg text-sm font-medium tracking-wide transition-all duration-200 cursor-pointer ${
                   plan.highlight
                     ? "bg-primary text-primary-foreground hover:bg-primary/90"
@@ -152,5 +155,7 @@ const Pricing = () => (
     <SiteFooter />
   </div>
 );
+
+};
 
 export default Pricing;

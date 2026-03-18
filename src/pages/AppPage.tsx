@@ -15,12 +15,19 @@ const AppPage = () => {
   const [mode, setMode] = useState<AppMode>("login");
   const [hasBooted, setHasBooted] = useState(false);
 
-  // When profile loads and user hasn't booted yet, start boot
+  // When profile loads, start boot
   useEffect(() => {
     if (profile && !hasBooted && mode === "login") {
       setMode("booting");
     }
   }, [profile, hasBooted, mode]);
+
+  // When user signs out, reset to login
+  useEffect(() => {
+    if (!profile && !loading && mode !== "login") {
+      setMode("login");
+    }
+  }, [profile, loading, mode]);
 
   if (loading) {
     return (
@@ -28,11 +35,6 @@ const AppPage = () => {
         <div className="text-muted-foreground text-sm animate-pulse">Loading...</div>
       </div>
     );
-  }
-
-  if (!profile && mode !== "login") {
-    // User signed out
-    setMode("login");
   }
 
   if (mode === "login" && !profile) {
