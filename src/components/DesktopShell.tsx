@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import StarField from "@/components/StarField";
 import DesktopIcon from "@/components/desktop/DesktopIcon";
 import AppWindow from "@/components/desktop/AppWindow";
 import Dock from "@/components/desktop/Dock";
 import NotificationTray from "@/components/desktop/NotificationTray";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import FocusDashboard from "@/components/apps/FocusDashboard";
 import AIInbox from "@/components/apps/AIInbox";
 import CommandCenter from "@/components/apps/CommandCenter";
@@ -68,6 +69,18 @@ const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) 
     }
   }, [role, openWindow]);
 
+  // Keyboard shortcut: Cmd/Ctrl+K opens Orion Assistant
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        openWindow("orion", "Orion Assistant");
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [openWindow]);
+
   // Filter desktop apps by role
   const visibleApps = DESKTOP_APPS.filter(
     (app) => !app.roles || app.roles.includes(role)
@@ -88,10 +101,19 @@ const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) 
           const NO_PADDING_APPS = ["orion"];
           return (
             <AppWindow key={win.id} window={win} noPadding={NO_PADDING_APPS.includes(win.id)}>
-              {APP_CONTENT[win.id] || undefined}
+              <ErrorBoundary fallbackLabel={`${win.title} encountered an error`}>
+                {APP_CONTENT[win.id] || undefined}
+              </ErrorBoundary>
             </AppWindow>
           );
         })}
+      </div>
+
+      {/* Cmd+K hint */}
+      <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+        <div className="text-[9px] text-muted-foreground/30 font-mono">
+          ⌘K — Orion Assistant
+        </div>
       </div>
 
       <NotificationTray />

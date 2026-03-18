@@ -9,35 +9,35 @@ const SiteFooter = () => (
           <div className="space-y-2.5">
             <Link to="/features" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Features</Link>
             <Link to="/pricing" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Pricing</Link>
-            <span className="block text-xs text-muted-foreground">Integrations</span>
-            <span className="block text-xs text-muted-foreground">Changelog</span>
+            <Link to="/demo" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Demo</Link>
+            <Link to="/app" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Sign In</Link>
           </div>
         </div>
         <div>
           <h4 className="font-display font-semibold text-xs tracking-widest text-foreground uppercase mb-4">Company</h4>
           <div className="space-y-2.5">
             <Link to="/about" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">About</Link>
-            <span className="block text-xs text-muted-foreground">Careers</span>
-            <span className="block text-xs text-muted-foreground">Blog</span>
-            <span className="block text-xs text-muted-foreground">Press</span>
+            <Link to="/about" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Team</Link>
+            <a href="mailto:careers@orion.app" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Careers</a>
+            <a href="mailto:press@orion.app" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Press</a>
           </div>
         </div>
         <div>
           <h4 className="font-display font-semibold text-xs tracking-widest text-foreground uppercase mb-4">Resources</h4>
           <div className="space-y-2.5">
-            <span className="block text-xs text-muted-foreground">Documentation</span>
-            <span className="block text-xs text-muted-foreground">API Reference</span>
-            <span className="block text-xs text-muted-foreground">Community</span>
-            <span className="block text-xs text-muted-foreground">Support</span>
+            <Link to="/features" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Documentation</Link>
+            <Link to="/features" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">API Reference</Link>
+            <a href="mailto:support@orion.app" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Support</a>
+            <Link to="/about" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Community</Link>
           </div>
         </div>
         <div>
           <h4 className="font-display font-semibold text-xs tracking-widest text-foreground uppercase mb-4">Legal</h4>
           <div className="space-y-2.5">
-            <span className="block text-xs text-muted-foreground">Privacy Policy</span>
-            <span className="block text-xs text-muted-foreground">Terms of Service</span>
-            <span className="block text-xs text-muted-foreground">Security</span>
-            <span className="block text-xs text-muted-foreground">SOC 2 Compliance</span>
+            <Link to="/about" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
+            <Link to="/about" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Terms of Service</Link>
+            <Link to="/about" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Security</Link>
+            <Link to="/about" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">SOC 2 Compliance</Link>
           </div>
         </div>
       </div>

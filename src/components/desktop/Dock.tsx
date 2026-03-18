@@ -3,6 +3,7 @@ import { useUser } from "@/contexts/UserContext";
 import { useWindows } from "@/contexts/WindowContext";
 import { DESKTOP_APPS } from "@/config/apps";
 import { Shield, LogOut } from "lucide-react";
+import { useInbox } from "@/hooks/useInbox";
 
 const ROLE_LABELS: Record<string, string> = {
   engineer: "Engineer",
@@ -21,6 +22,7 @@ const Dock = ({ isDemo, onSignOut }: DockProps) => {
   const { user } = useUser();
   const { windows, openWindow, focusWindow } = useWindows();
   const [clock, setClock] = useState(new Date());
+  const { messages: inboxMessages } = useInbox();
 
   useEffect(() => {
     const timer = setInterval(() => setClock(new Date()), 1000);
@@ -36,15 +38,24 @@ const Dock = ({ isDemo, onSignOut }: DockProps) => {
 
   const openWindowIds = windows.map((w) => w.id);
 
-  // Count unread AI inbox items
-  const aiInboxBadge = !openWindowIds.includes("ai-inbox") ? 3 : 0;
+  // Real unread count from inbox (active messages not currently viewing)
+  const aiInboxBadge = !openWindowIds.includes("ai-inbox") && !isDemo
+    ? inboxMessages.length
+    : !openWindowIds.includes("ai-inbox") && isDemo
+    ? 3
+    : 0;
+
+  // Filter apps by role
+  const visibleApps = DESKTOP_APPS.filter(
+    (app) => !app.roles || (user && app.roles.includes(user.role))
+  );
 
   return (
     <div className="absolute bottom-0 left-0 right-0 z-50 h-[52px] bg-[hsl(222_47%_8%/0.9)] backdrop-blur-xl border-t border-steel-border flex items-center justify-between px-5 transition-all duration-300">
       {/* Left: Orion Shield */}
       <div className="flex items-center gap-2 min-w-[180px]">
         <Shield className="w-3.5 h-3.5 text-muted-foreground" />
-        <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+        <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase hidden sm:inline">
           Orion Shield
         </span>
         <span className="relative flex h-1.5 w-1.5">
@@ -61,9 +72,7 @@ const Dock = ({ isDemo, onSignOut }: DockProps) => {
 
       {/* Center: App Icons */}
       <div className="flex items-center gap-0.5">
-        {DESKTOP_APPS.filter(
-          (app) => !app.roles || (user && app.roles.includes(user.role))
-        ).map((app) => {
+        {visibleApps.map((app) => {
           const isOpen = openWindowIds.includes(app.id);
           const Icon = app.icon;
           const badge = app.id === "ai-inbox" ? aiInboxBadge : 0;
@@ -86,7 +95,7 @@ const Dock = ({ isDemo, onSignOut }: DockProps) => {
               )}
               {badge > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-destructive text-destructive-foreground text-[8px] font-bold flex items-center justify-center shadow-[0_0_6px_hsl(var(--destructive)/0.4)]">
-                  {badge}
+                  {badge > 9 ? "9+" : badge}
                 </span>
               )}
             </button>
@@ -98,7 +107,7 @@ const Dock = ({ isDemo, onSignOut }: DockProps) => {
       <div className="flex items-center gap-4 min-w-[180px] justify-end">
         <span className="text-[11px] text-muted-foreground font-mono tabular-nums">{timeStr}</span>
         {user && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 hidden sm:flex">
             <span className="text-[11px] text-foreground/80 font-medium">{user.name}</span>
             <span className="text-[9px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium tracking-wider uppercase">
               {ROLE_LABELS[user.role] || user.role}
