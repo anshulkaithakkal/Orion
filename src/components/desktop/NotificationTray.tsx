@@ -1,10 +1,11 @@
 import { useNotifications } from "@/contexts/NotificationContext";
+import { X } from "lucide-react";
 
 const PRIORITY_STYLES: Record<string, string> = {
-  p0: "border-l-4 border-l-destructive",
-  p1: "border-l-4 border-l-warning",
-  p2: "border-l-4 border-l-secondary",
-  info: "border-l-4 border-l-muted",
+  p0: "border-l-2 border-l-destructive",
+  p1: "border-l-2 border-l-warning",
+  p2: "border-l-2 border-l-secondary",
+  info: "border-l-2 border-l-muted-foreground/30",
 };
 
 const NotificationTray = () => {
@@ -17,15 +18,14 @@ const NotificationTray = () => {
       {notifications.map((notif) => (
         <div
           key={notif.id}
-          className={`flex items-start gap-3 px-4 py-3 bg-surface border border-steel-border rounded-lg shadow-[0_4px_20px_rgba(0,0,0,0.4)] animate-slide-in-right ${PRIORITY_STYLES[notif.priority]}`}
+          className={`flex items-start gap-3 px-4 py-3 bg-surface/95 backdrop-blur-sm border border-steel-border rounded-lg shadow-[0_4px_20px_rgba(0,0,0,0.3)] animate-slide-in-right ${PRIORITY_STYLES[notif.priority]}`}
         >
-          <span className="text-base shrink-0">{notif.icon}</span>
-          <p className="text-xs text-foreground leading-relaxed flex-1">{notif.message}</p>
+          <p className="text-xs text-foreground/80 leading-relaxed flex-1">{notif.message}</p>
           <button
             onClick={() => dismissNotification(notif.id)}
-            className="text-muted-foreground hover:text-foreground text-xs shrink-0 cursor-pointer"
+            className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
           >
-            ✕
+            <X className="w-3 h-3" />
           </button>
         </div>
       ))}

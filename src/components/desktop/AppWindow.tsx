@@ -1,13 +1,13 @@
 import { Rnd } from "react-rnd";
 import { useWindows, WindowState } from "@/contexts/WindowContext";
+import { Minus, Square, X } from "lucide-react";
 
 interface AppWindowProps {
   window: WindowState;
   children?: React.ReactNode;
 }
 
-const DOCK_HEIGHT = 56;
-const TOPBAR_HEIGHT = 0;
+const DOCK_HEIGHT = 52;
 
 const AppWindow = ({ window: win, children }: AppWindowProps) => {
   const { closeWindow, minimizeWindow, maximizeWindow, focusWindow, updateWindowPosition, updateWindowSize } =
@@ -19,10 +19,10 @@ const AppWindow = ({ window: win, children }: AppWindowProps) => {
 
   return (
     <Rnd
-      position={isMax ? { x: 0, y: TOPBAR_HEIGHT } : { x: win.x, y: win.y }}
+      position={isMax ? { x: 0, y: 0 } : { x: win.x, y: win.y }}
       size={
         isMax
-          ? { width: window.innerWidth, height: window.innerHeight - DOCK_HEIGHT - TOPBAR_HEIGHT }
+          ? { width: window.innerWidth, height: window.innerHeight - DOCK_HEIGHT }
           : { width: win.width, height: win.height }
       }
       minWidth={400}
@@ -41,40 +41,34 @@ const AppWindow = ({ window: win, children }: AppWindowProps) => {
       className="animate-scale-in"
       bounds="parent"
     >
-      <div className="flex flex-col h-full bg-surface border border-steel-border rounded-lg overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+      <div className="flex flex-col h-full bg-surface border border-steel-border rounded-lg overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
         {/* Title Bar */}
-        <div className="window-drag-handle flex items-center justify-between px-3 py-2 bg-[hsl(215_30%_14%)] border-b border-steel-border cursor-grab active:cursor-grabbing select-none shrink-0">
+        <div className="window-drag-handle flex items-center justify-between px-4 py-2.5 bg-[hsl(215_30%_12%)] border-b border-steel-border cursor-grab active:cursor-grabbing select-none shrink-0">
+          <span className="text-xs font-medium tracking-wide text-muted-foreground">
+            {win.title}
+          </span>
           <div className="flex items-center gap-2">
-            <span className="text-sm">{win.emoji}</span>
-            <span className="text-xs font-display font-semibold tracking-wider text-foreground uppercase">
-              {win.title}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
             <button
-              onClick={(e) => {
-                e.stopPropagation();
-                minimizeWindow(win.id);
-              }}
-              className="w-3 h-3 rounded-full bg-muted hover:bg-warning transition-colors"
+              onClick={(e) => { e.stopPropagation(); minimizeWindow(win.id); }}
+              className="w-3.5 h-3.5 flex items-center justify-center rounded-sm text-muted-foreground/50 hover:text-warning hover:bg-warning/10 transition-colors"
               title="Minimize"
-            />
+            >
+              <Minus className="w-3 h-3" />
+            </button>
             <button
-              onClick={(e) => {
-                e.stopPropagation();
-                maximizeWindow(win.id);
-              }}
-              className="w-3 h-3 rounded-full bg-muted hover:bg-success transition-colors"
+              onClick={(e) => { e.stopPropagation(); maximizeWindow(win.id); }}
+              className="w-3.5 h-3.5 flex items-center justify-center rounded-sm text-muted-foreground/50 hover:text-success hover:bg-success/10 transition-colors"
               title="Maximize"
-            />
+            >
+              <Square className="w-2.5 h-2.5" />
+            </button>
             <button
-              onClick={(e) => {
-                e.stopPropagation();
-                closeWindow(win.id);
-              }}
-              className="w-3 h-3 rounded-full bg-muted hover:bg-destructive transition-colors"
+              onClick={(e) => { e.stopPropagation(); closeWindow(win.id); }}
+              className="w-3.5 h-3.5 flex items-center justify-center rounded-sm text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10 transition-colors"
               title="Close"
-            />
+            >
+              <X className="w-3 h-3" />
+            </button>
           </div>
         </div>
 
@@ -82,8 +76,8 @@ const AppWindow = ({ window: win, children }: AppWindowProps) => {
         <div className="flex-1 overflow-auto p-4">
           {children || (
             <div className="flex items-center justify-center h-full">
-              <p className="text-muted-foreground text-sm">
-                {win.emoji} {win.title} — coming soon
+              <p className="text-muted-foreground/60 text-sm">
+                {win.title}
               </p>
             </div>
           )}
