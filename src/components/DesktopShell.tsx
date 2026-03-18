@@ -19,15 +19,13 @@ const DesktopShell = ({ userName, role }: DesktopShellProps) => {
   const { windows, openWindow } = useWindows();
   const { addNotification } = useNotifications();
 
-  // Set user in context on mount
   useEffect(() => {
     setUser({ name: userName, role });
   }, [userName, role, setUser]);
 
-  // Welcome notification
   useEffect(() => {
     const timer = setTimeout(() => {
-      addNotification("👋", `Welcome to Orion, ${userName}. Your workspace is ready.`);
+      addNotification("Welcome to Orion, " + userName + ". Your workspace is ready.");
     }, 1200);
     return () => clearTimeout(timer);
   }, [userName, addNotification]);
@@ -41,9 +39,9 @@ const DesktopShell = ({ userName, role }: DesktopShellProps) => {
         {DESKTOP_APPS.map((app) => (
           <DesktopIcon
             key={app.id}
-            emoji={app.emoji}
+            icon={app.icon}
             label={app.title}
-            onDoubleClick={() => openWindow(app.id, app.title, app.emoji)}
+            onDoubleClick={() => openWindow(app.id, app.title)}
           />
         ))}
       </div>
@@ -57,10 +55,7 @@ const DesktopShell = ({ userName, role }: DesktopShellProps) => {
         </div>
       </div>
 
-      {/* Notification Tray */}
       <NotificationTray />
-
-      {/* Dock */}
       <Dock />
     </div>
   );

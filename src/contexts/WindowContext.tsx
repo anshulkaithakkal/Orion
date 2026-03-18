@@ -30,25 +30,22 @@ let nextZIndex = 10;
 export const WindowProvider = ({ children }: { children: ReactNode }) => {
   const [windows, setWindows] = useState<WindowState[]>([]);
 
-  const openWindow = useCallback((id: string, title: string, emoji: string) => {
+  const openWindow = useCallback((id: string, title: string) => {
     setWindows((prev) => {
       const existing = prev.find((w) => w.id === id);
       if (existing) {
-        // If minimized, restore it; otherwise just focus
         return prev.map((w) =>
           w.id === id
             ? { ...w, minimized: false, zIndex: ++nextZIndex }
             : w
         );
       }
-      // Offset new windows so they don't stack exactly
       const offset = (prev.length % 5) * 30;
       return [
         ...prev,
         {
           id,
           title,
-          emoji,
           x: 120 + offset,
           y: 60 + offset,
           width: 700,
