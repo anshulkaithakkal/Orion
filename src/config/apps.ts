@@ -1,21 +1,17 @@
 import { LucideIcon } from "lucide-react";
+import { Bot, CheckSquare, Crosshair, Users, Newspaper, Settings, LayoutDashboard, ShieldCheck } from "lucide-react";
 
 export interface AppConfig {
   id: string;
   icon: LucideIcon;
   title: string;
+  roles?: string[]; // If set, only these roles see the app
 }
 
-// Icons imported where used — keeps this config serializable-friendly
-// We store icon references directly
-import { Bot, CheckSquare, Crosshair, Users, Newspaper, Settings, LayoutDashboard } from "lucide-react";
-
 export const DESKTOP_APPS: AppConfig[] = [
-  { id: "ai-inbox", icon: Bot, title: "AI Inbox" },
-  { id: "tasks", icon: CheckSquare, title: "Tasks" },
   { id: "focus", icon: Crosshair, title: "Focus Mode" },
-  { id: "command-center", icon: LayoutDashboard, title: "Command Center" },
-  { id: "team", icon: Users, title: "Team" },
+  { id: "ai-inbox", icon: Bot, title: "AI Inbox" },
+  { id: "command-center", icon: LayoutDashboard, title: "Command Center", roles: ["lead", "admin"] },
   { id: "digest", icon: Newspaper, title: "Digest" },
-  { id: "settings", icon: Settings, title: "Settings" },
+  { id: "admin", icon: ShieldCheck, title: "Admin Panel", roles: ["admin"] },
 ];

@@ -3,6 +3,7 @@ import { createContext, useContext, useState, ReactNode } from "react";
 interface UserState {
   name: string;
   role: string;
+  isDemo?: boolean;
 }
 
 interface UserContextType {
