@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
-import { MessageSquare, AlertTriangle, FileText, X, Clock, Users, TrendingUp, Send, Timer } from "lucide-react";
+import { MessageSquare, AlertTriangle, FileText, X, Clock, Users, TrendingUp, Send, Timer, CalendarPlus, Megaphone, ChevronDown, Sparkles, Check, Mail } from "lucide-react";
 import { useWindows } from "@/contexts/WindowContext";
 import { useUser } from "@/contexts/UserContext";
 import { supabase } from "@/integrations/supabase/client";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 interface TeamMember {
   id: string;
@@ -89,6 +92,15 @@ const InterruptModal = ({ member, onClose, onSend }: { member: TeamMember; onClo
   );
 };
 
+/* ─── Recent Comms Data ─── */
+const RECENT_COMMS = [
+  { text: "Sprint standup moved to 10:30 AM", to: "All Engineers", time: "1h ago", reads: "8 read", type: "message" as const },
+  { text: "Auth refactor deadline is Friday EOD", to: "Sarah K.", time: "2h ago", reads: "read ✓", type: "message" as const },
+  { text: "Q3 review Friday 3PM", to: "All", time: "3h ago", reads: "6 accepted, 1 pending (Priya)", type: "invite" as const },
+  { text: "New deployment checklist in Notion", to: "All Engineers", time: "yesterday", reads: "6 read", type: "announcement" as const },
+  { text: "Design review Monday 11AM", to: "Priya R., Devon W.", time: "yesterday", reads: "2 accepted", type: "invite" as const },
+];
+
 const CommandCenter = () => {
   const { openWindow } = useWindows();
   const { user } = useUser();
@@ -96,6 +108,28 @@ const CommandCenter = () => {
   const [modalMember, setModalMember] = useState<TeamMember | null>(null);
   const [team, setTeam] = useState<TeamMember[]>(isDemo ? DEMO_TEAM : []);
   const [loading, setLoading] = useState(!isDemo);
+
+  // Team Comms state
+  const [msgRecipient, setMsgRecipient] = useState("all");
+  const [msgText, setMsgText] = useState("");
+  const [msgPriority, setMsgPriority] = useState("P2");
+  const [showFocusWarning, setShowFocusWarning] = useState(false);
+
+  const [meetingTitle, setMeetingTitle] = useState("");
+  const [meetingAttendees, setMeetingAttendees] = useState<string[]>([]);
+  const [announcementText, setAnnouncementText] = useState("");
+
+  // Show AI warning when recipient is in deep focus
+  useEffect(() => {
+    if (msgRecipient !== "all") {
+      const member = team.find((m) => m.id === msgRecipient);
+      setShowFocusWarning(!!member && member.status === "deep-focus" && msgText.length > 0);
+    } else {
+      setShowFocusWarning(false);
+    }
+  }, [msgRecipient, msgText, team]);
+
+  const focusWarningMember = team.find((m) => m.id === msgRecipient);
 
   // Fetch real team data
   useEffect(() => {
@@ -142,6 +176,12 @@ const CommandCenter = () => {
     } as any);
   }, [isDemo, user]);
 
+  const toggleAttendee = (id: string) => {
+    setMeetingAttendees((prev) =>
+      prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]
+    );
+  };
+
   const now = new Date();
   const dateStr = now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
   const timeStr = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
@@ -154,90 +194,306 @@ const CommandCenter = () => {
   }
 
   return (
-    <div className="space-y-5 pb-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-base font-display font-bold text-foreground">Command Center</h2>
-          <p className="text-[11px] text-muted-foreground">Team Focus Intelligence</p>
+    <ScrollArea className="h-full">
+      <div className="space-y-5 pb-4 p-4">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-display font-bold text-foreground">Command Center</h2>
+            <p className="text-[11px] text-muted-foreground">Team Focus Intelligence</p>
+          </div>
+          <div className="text-right">
+            <p className="text-xs text-muted-foreground">{dateStr}</p>
+            <p className="text-sm font-mono text-foreground/70">{timeStr}</p>
+          </div>
         </div>
-        <div className="text-right">
-          <p className="text-xs text-muted-foreground">{dateStr}</p>
-          <p className="text-sm font-mono text-foreground/70">{timeStr}</p>
-        </div>
-      </div>
 
-      <div className="rounded-lg border-l-2 border-l-primary border border-steel-border bg-background/50 p-4">
-        <div className="grid grid-cols-3 gap-4">
-          <div>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Team Focus Score</p>
-            <p className="text-xl font-display font-bold text-foreground">{avgFocus}%</p>
-          </div>
-          <div>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Team Members</p>
-            <p className="text-xl font-display font-bold text-foreground">{team.length}</p>
-          </div>
-          <div>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Active Sessions</p>
-            <p className="text-xl font-display font-bold text-foreground">{deepFocusCount}</p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">In deep focus now</p>
+        {/* Stats */}
+        <div className="rounded-lg border-l-2 border-l-primary border border-steel-border bg-background/50 p-4">
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Team Focus Score</p>
+              <p className="text-xl font-display font-bold text-foreground">{avgFocus}%</p>
+            </div>
+            <div>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Team Members</p>
+              <p className="text-xl font-display font-bold text-foreground">{team.length}</p>
+            </div>
+            <div>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Active Sessions</p>
+              <p className="text-xl font-display font-bold text-foreground">{deepFocusCount}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">In deep focus now</p>
+            </div>
           </div>
         </div>
-      </div>
 
-      {team.length === 0 ? (
-        <div className="text-center py-8 bg-background/50 border border-steel-border rounded-lg">
-          <Users className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
-          <p className="text-xs text-muted-foreground">No team members found</p>
-        </div>
-      ) : (
+        {/* Team Roster */}
+        {team.length === 0 ? (
+          <div className="text-center py-8 bg-background/50 border border-steel-border rounded-lg">
+            <Users className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+            <p className="text-xs text-muted-foreground">No team members found</p>
+          </div>
+        ) : (
+          <div className="bg-background/50 border border-steel-border rounded-lg overflow-hidden">
+            <div className="px-4 py-3 border-b border-steel-border flex items-center gap-2">
+              <Users className="w-3.5 h-3.5 text-muted-foreground" />
+              <h3 className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Team Roster</h3>
+            </div>
+            <div className="divide-y divide-steel-border/50">
+              {team.map((member) => {
+                const statusCfg = STATUS_CONFIG[member.status];
+                return (
+                  <div key={member.id} className="px-4 py-3 flex items-center gap-3">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${member.avatarColor}`}>{member.avatar}</div>
+                    <div className="w-24 shrink-0">
+                      <p className="text-xs font-medium text-foreground">{member.name}</p>
+                      <p className="text-[10px] text-muted-foreground">{member.role}</p>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
+                          <div className={`h-full rounded-full bg-gradient-to-r ${getFocusBarColor(member.focusPercent)} transition-all duration-700`} style={{ width: `${member.focusPercent}%` }} />
+                        </div>
+                        <span className="text-[10px] font-mono text-muted-foreground w-8 text-right">{member.focusPercent}%</span>
+                      </div>
+                    </div>
+                    <span className={`inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded-full font-medium shrink-0 ${statusCfg.className}`}>
+                      {statusCfg.pulse && <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />}
+                      {statusCfg.icon && <AlertTriangle className="w-2.5 h-2.5" />}
+                      {statusCfg.label}
+                    </span>
+                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground shrink-0 w-14"><Clock className="w-3 h-3" />{member.focusTime}</div>
+                    <span className="text-[10px] text-muted-foreground shrink-0 w-14 text-center">{member.queueItems} item{member.queueItems !== 1 ? "s" : ""}</span>
+                    <button onClick={() => setModalMember(member)}
+                      className="p-1.5 rounded-md border border-steel-border/50 text-muted-foreground hover:text-foreground hover:border-muted-foreground/40 transition-colors cursor-pointer shrink-0">
+                      <MessageSquare className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════ */}
+        {/* TEAM COMMS SECTION                 */}
+        {/* ═══════════════════════════════════ */}
+
+        {/* Message Your Team */}
         <div className="bg-background/50 border border-steel-border rounded-lg overflow-hidden">
           <div className="px-4 py-3 border-b border-steel-border flex items-center gap-2">
-            <Users className="w-3.5 h-3.5 text-muted-foreground" />
-            <h3 className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Team Roster</h3>
+            <Send className="w-3.5 h-3.5 text-muted-foreground" />
+            <h3 className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Message Your Team</h3>
           </div>
-          <div className="divide-y divide-steel-border/50">
-            {team.map((member) => {
-              const statusCfg = STATUS_CONFIG[member.status];
-              return (
-                <div key={member.id} className="px-4 py-3 flex items-center gap-3">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${member.avatarColor}`}>{member.avatar}</div>
-                  <div className="w-24 shrink-0">
-                    <p className="text-xs font-medium text-foreground">{member.name}</p>
-                    <p className="text-[10px] text-muted-foreground">{member.role}</p>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
-                        <div className={`h-full rounded-full bg-gradient-to-r ${getFocusBarColor(member.focusPercent)} transition-all duration-700`} style={{ width: `${member.focusPercent}%` }} />
-                      </div>
-                      <span className="text-[10px] font-mono text-muted-foreground w-8 text-right">{member.focusPercent}%</span>
+          <div className="p-4 space-y-3">
+            <div className="flex gap-3">
+              <div className="flex-1">
+                <label className="text-[9px] text-muted-foreground font-medium uppercase tracking-wider block mb-1">To</label>
+                <select
+                  value={msgRecipient}
+                  onChange={(e) => setMsgRecipient(e.target.value)}
+                  className="w-full h-8 rounded-md border border-border bg-muted/30 text-xs px-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
+                >
+                  <option value="all">All Engineers</option>
+                  {team.map((m) => (
+                    <option key={m.id} value={m.id}>{m.name} — {m.role}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-[9px] text-muted-foreground font-medium uppercase tracking-wider block mb-1">Priority</label>
+                <div className="flex gap-1">
+                  {["P0", "P1", "P2"].map((p) => (
+                    <button
+                      key={p}
+                      onClick={() => setMsgPriority(p)}
+                      className={`text-[10px] px-2.5 py-1.5 rounded font-semibold cursor-pointer transition-colors ${
+                        msgPriority === p
+                          ? p === "P0" ? "bg-destructive/20 text-destructive"
+                            : p === "P1" ? "bg-warning/20 text-warning"
+                            : "bg-muted text-foreground"
+                          : "bg-muted/30 text-muted-foreground hover:bg-muted/50"
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[9px] text-muted-foreground font-medium uppercase tracking-wider block mb-1">Message</label>
+              <textarea
+                value={msgText}
+                onChange={(e) => setMsgText(e.target.value)}
+                placeholder="Type your message to the team..."
+                className="w-full h-16 px-3 py-2 rounded-md border border-border bg-muted/30 text-xs text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:ring-1 focus:ring-primary/50"
+              />
+            </div>
+
+            {/* AI Focus Warning */}
+            {showFocusWarning && focusWarningMember && (
+              <div className="rounded-lg border border-warning/30 bg-warning/5 p-3">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="w-3.5 h-3.5 text-warning mt-0.5 shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-[10px] text-warning font-medium mb-1">⚠️ {focusWarningMember.name} has been in deep focus for {focusWarningMember.focusTime}. This is a {msgPriority} message.</p>
+                    <p className="text-[10px] text-warning/70">Orion recommends: Schedule for 2:30 PM</p>
+                    <div className="flex gap-2 mt-2">
+                      <button className="text-[9px] px-2.5 py-1 rounded bg-warning/15 text-warning font-medium cursor-pointer hover:bg-warning/25">Send Anyway</button>
+                      <button className="text-[9px] px-2.5 py-1 rounded bg-primary/15 text-primary font-medium cursor-pointer hover:bg-primary/25">Schedule 2:30 PM</button>
                     </div>
                   </div>
-                  <span className={`inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded-full font-medium shrink-0 ${statusCfg.className}`}>
-                    {statusCfg.pulse && <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />}
-                    {statusCfg.icon && <AlertTriangle className="w-2.5 h-2.5" />}
-                    {statusCfg.label}
-                  </span>
-                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground shrink-0 w-14"><Clock className="w-3 h-3" />{member.focusTime}</div>
-                  <span className="text-[10px] text-muted-foreground shrink-0 w-14 text-center">{member.queueItems} item{member.queueItems !== 1 ? "s" : ""}</span>
-                  <button onClick={() => setModalMember(member)}
-                    className="p-1.5 rounded-md border border-steel-border/50 text-muted-foreground hover:text-foreground hover:border-muted-foreground/40 transition-colors cursor-pointer shrink-0">
-                    <MessageSquare className="w-3.5 h-3.5" />
-                  </button>
                 </div>
-              );
-            })}
+              </div>
+            )}
+
+            <div className="flex gap-2">
+              <Button size="sm" className="flex-1 h-8 text-[10px] gap-1.5">
+                <Send className="w-3 h-3" /> Send Now
+              </Button>
+              <Button variant="outline" size="sm" className="h-8 text-[10px] gap-1.5">
+                <Clock className="w-3 h-3" /> Schedule for Later
+              </Button>
+            </div>
           </div>
         </div>
-      )}
 
-      <button onClick={() => openWindow("digest", "Digest")}
-        className="w-full flex items-center justify-center gap-2 py-3 rounded-lg bg-primary text-primary-foreground font-medium text-sm tracking-wide hover:bg-primary/90 transition-colors cursor-pointer">
-        <FileText className="w-4 h-4" /> Generate Team Report
-      </button>
+        {/* Schedule Team Meeting */}
+        <div className="bg-background/50 border border-steel-border rounded-lg overflow-hidden">
+          <div className="px-4 py-3 border-b border-steel-border flex items-center gap-2">
+            <CalendarPlus className="w-3.5 h-3.5 text-muted-foreground" />
+            <h3 className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Schedule Team Meeting</h3>
+          </div>
+          <div className="p-4 space-y-3">
+            <div>
+              <label className="text-[9px] text-muted-foreground font-medium uppercase tracking-wider block mb-1">Title</label>
+              <Input
+                placeholder="Meeting title..."
+                value={meetingTitle}
+                onChange={(e) => setMeetingTitle(e.target.value)}
+                className="h-8 text-xs bg-muted/30 border-border"
+              />
+            </div>
 
-      {modalMember && <InterruptModal member={modalMember} onClose={() => setModalMember(null)} onSend={(msg) => handleSendMessage(modalMember, msg)} />}
-    </div>
+            <div>
+              <label className="text-[9px] text-muted-foreground font-medium uppercase tracking-wider block mb-1.5">Attendees</label>
+              <div className="space-y-1.5">
+                {team.map((m) => {
+                  const statusCfg = STATUS_CONFIG[m.status];
+                  const checked = meetingAttendees.includes(m.id);
+                  return (
+                    <label
+                      key={m.id}
+                      className={`flex items-center gap-2.5 px-3 py-2 rounded-md border cursor-pointer transition-colors ${
+                        checked ? "border-primary/30 bg-primary/5" : "border-border bg-muted/10 hover:bg-muted/20"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleAttendee(m.id)}
+                        className="sr-only"
+                      />
+                      <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${checked ? "bg-primary border-primary" : "border-muted-foreground/40"}`}>
+                        {checked && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
+                      </div>
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold shrink-0 ${m.avatarColor}`}>{m.avatar}</div>
+                      <span className="text-xs font-medium flex-1">{m.name}</span>
+                      <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-medium ${statusCfg.className}`}>
+                        {statusCfg.pulse && <span className="inline-block w-1 h-1 rounded-full bg-current mr-0.5 animate-pulse" />}
+                        {statusCfg.label}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[9px] text-muted-foreground font-medium uppercase tracking-wider block mb-1">Time</label>
+              <div className="rounded-md border border-border bg-muted/10 p-2.5">
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <Sparkles className="w-2.5 h-2.5 text-primary" />
+                  <span className="text-[9px] text-primary font-medium">Smart suggestion based on attendee availability</span>
+                </div>
+                <div className="flex gap-1.5">
+                  {["Today 3PM", "Tomorrow 10AM", "Thu 2PM"].map((t) => (
+                    <button key={t} className="text-[10px] px-2.5 py-1 rounded bg-muted/40 text-foreground/80 hover:bg-muted/60 cursor-pointer transition-colors font-medium">{t}</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <Button size="sm" className="w-full h-8 text-[10px] gap-1.5">
+              <Send className="w-3 h-3" /> Send Invites to All
+            </Button>
+          </div>
+        </div>
+
+        {/* Team Announcements */}
+        <div className="bg-background/50 border border-steel-border rounded-lg overflow-hidden">
+          <div className="px-4 py-3 border-b border-steel-border flex items-center gap-2">
+            <Megaphone className="w-3.5 h-3.5 text-muted-foreground" />
+            <h3 className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Team Announcements</h3>
+          </div>
+          <div className="p-4 space-y-3">
+            <textarea
+              value={announcementText}
+              onChange={(e) => setAnnouncementText(e.target.value)}
+              placeholder="Write an announcement for #announcements channel..."
+              className="w-full h-24 px-3 py-2 rounded-md border border-border bg-muted/30 text-xs text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:ring-1 focus:ring-primary/50"
+            />
+            <div className="flex items-center justify-between">
+              <span className="text-[9px] text-muted-foreground">Posts to #announcements in Orion Messages</span>
+              <Button size="sm" className="h-7 text-[10px] gap-1.5">
+                <Megaphone className="w-3 h-3" /> Post Announcement
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Recent Team Comms */}
+        <div className="bg-background/50 border border-steel-border rounded-lg overflow-hidden">
+          <div className="px-4 py-3 border-b border-steel-border flex items-center gap-2">
+            <Mail className="w-3.5 h-3.5 text-muted-foreground" />
+            <h3 className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Recent Team Comms</h3>
+          </div>
+          <div className="divide-y divide-steel-border/50">
+            {RECENT_COMMS.map((comm, i) => (
+              <div key={i} className="px-4 py-2.5 flex items-start gap-3">
+                <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                  comm.type === "message" ? "bg-accent/15 text-accent"
+                    : comm.type === "invite" ? "bg-primary/15 text-primary"
+                    : "bg-warning/15 text-warning"
+                }`}>
+                  {comm.type === "message" ? <MessageSquare className="w-3 h-3" />
+                    : comm.type === "invite" ? <CalendarPlus className="w-3 h-3" />
+                    : <Megaphone className="w-3 h-3" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[11px] text-foreground font-medium leading-relaxed">"{comm.text}"</p>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="text-[9px] text-muted-foreground">→ {comm.to}</span>
+                    <span className="text-[9px] text-muted-foreground">· {comm.time}</span>
+                    <span className="text-[9px] text-success/80 font-medium">{comm.reads}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Generate Report button */}
+        <button onClick={() => openWindow("digest", "Digest")}
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-lg bg-primary text-primary-foreground font-medium text-sm tracking-wide hover:bg-primary/90 transition-colors cursor-pointer">
+          <FileText className="w-4 h-4" /> Generate Team Report
+        </button>
+
+        {modalMember && <InterruptModal member={modalMember} onClose={() => setModalMember(null)} onSend={(msg) => handleSendMessage(modalMember, msg)} />}
+      </div>
+    </ScrollArea>
   );
 };
 
