@@ -73,7 +73,9 @@ const PLANS = [
   },
 ];
 
-const Pricing = () => (
+const Pricing = () => {
+  const navigate = useNavigate();
+  return (
   <div className="relative min-h-screen bg-background overflow-hidden">
     <StarField />
     <SiteHeader />
