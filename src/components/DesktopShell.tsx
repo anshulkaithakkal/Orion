@@ -16,10 +16,12 @@ import { DESKTOP_APPS } from "@/config/apps";
 interface DesktopShellProps {
   userName: string;
   role: string;
+  isDemo?: boolean;
+  onSignOut?: () => void;
 }
 
 const IC_ROLES = ["engineer", "analyst", "designer"];
-const LEAD_ROLES = ["lead"];
+const LEAD_ROLES = ["lead", "admin"];
 
 const APP_CONTENT: Record<string, React.ReactNode> = {
   focus: <FocusDashboard />,
@@ -28,7 +30,7 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
   digest: <DigestRouter />,
 };
 
-const DesktopShell = ({ userName, role }: DesktopShellProps) => {
+const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) => {
   const { setUser } = useUser();
   const { windows, openWindow } = useWindows();
   const { addNotification } = useNotifications();
@@ -41,12 +43,13 @@ const DesktopShell = ({ userName, role }: DesktopShellProps) => {
   // Welcome notification
   useEffect(() => {
     const timer = setTimeout(() => {
-      addNotification("Welcome to Orion, " + userName + ". Your workspace is ready.");
+      const demoTag = isDemo ? " (Demo Mode)" : "";
+      addNotification(`Welcome to Orion, ${userName}${demoTag}. Your workspace is ready.`);
     }, 1200);
     return () => clearTimeout(timer);
-  }, [userName, addNotification]);
+  }, [userName, isDemo, addNotification]);
 
-  // Auto-open Focus Dashboard for IC roles, Command Center for leads
+  // Auto-open Focus Dashboard for IC roles, Command Center for leads/admin
   useEffect(() => {
     if (!hasAutoOpened.current) {
       hasAutoOpened.current = true;
@@ -89,7 +92,7 @@ const DesktopShell = ({ userName, role }: DesktopShellProps) => {
       </div>
 
       <NotificationTray />
-      <Dock />
+      <Dock isDemo={isDemo} onSignOut={onSignOut} />
     </div>
   );
 };
