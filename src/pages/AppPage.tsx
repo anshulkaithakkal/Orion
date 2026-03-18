@@ -12,19 +12,26 @@ type AppMode = "login" | "booting" | "desktop";
 const AppPage = () => {
   const navigate = useNavigate();
   const { profile, loading, signOut } = useAuth();
-  const [mode, setMode] = useState<AppMode>("login");
-  const [hasBooted, setHasBooted] = useState(false);
 
-  // When profile loads, start boot
+  // Skip boot if already booted this session (survives refresh)
+  const alreadyBooted = sessionStorage.getItem("orion-booted") === "true";
+  const [mode, setMode] = useState<AppMode>(alreadyBooted && profile ? "desktop" : "login");
+  const [hasBooted, setHasBooted] = useState(alreadyBooted);
+
+  // When profile loads, start boot (or skip if already booted)
   useEffect(() => {
     if (profile && !hasBooted && mode === "login") {
       setMode("booting");
+    } else if (profile && hasBooted && mode === "login") {
+      setMode("desktop");
     }
   }, [profile, hasBooted, mode]);
 
-  // When user signs out, reset to login
+  // When user signs out, reset
   useEffect(() => {
     if (!profile && !loading && mode !== "login") {
+      sessionStorage.removeItem("orion-booted");
+      setHasBooted(false);
       setMode("login");
     }
   }, [profile, loading, mode]);
@@ -47,13 +54,14 @@ const AppPage = () => {
         userName={profile.display_name}
         onComplete={() => {
           setHasBooted(true);
+          sessionStorage.setItem("orion-booted", "true");
           setMode("desktop");
         }}
       />
     );
   }
 
-  if (mode === "desktop" && profile) {
+  if ((mode === "desktop" || hasBooted) && profile) {
     return (
       <WindowProvider>
         <NotificationProvider>
@@ -61,6 +69,7 @@ const AppPage = () => {
             userName={profile.display_name}
             role={profile.role}
             onSignOut={async () => {
+              sessionStorage.removeItem("orion-booted");
               await signOut();
               setHasBooted(false);
               setMode("login");
@@ -71,13 +80,14 @@ const AppPage = () => {
     );
   }
 
-  // Fallback: profile exists but mode is login → trigger boot
+  // Fallback
   if (profile && mode === "login") {
     return (
       <BootSequence
         userName={profile.display_name}
         onComplete={() => {
           setHasBooted(true);
+          sessionStorage.setItem("orion-booted", "true");
           setMode("desktop");
         }}
       />
