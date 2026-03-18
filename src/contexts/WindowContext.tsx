@@ -3,7 +3,6 @@ import { createContext, useContext, useState, useCallback, ReactNode } from "rea
 export interface WindowState {
   id: string;
   title: string;
-  emoji: string;
   x: number;
   y: number;
   width: number;
@@ -15,7 +14,7 @@ export interface WindowState {
 
 interface WindowContextType {
   windows: WindowState[];
-  openWindow: (id: string, title: string, emoji: string) => void;
+  openWindow: (id: string, title: string) => void;
   closeWindow: (id: string) => void;
   minimizeWindow: (id: string) => void;
   maximizeWindow: (id: string) => void;
