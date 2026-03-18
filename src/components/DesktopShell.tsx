@@ -80,13 +80,11 @@ const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) 
       </div>
 
       <div className="absolute inset-0 z-20 pointer-events-none">
-        <div className="relative w-full h-full pointer-events-auto">
-          {windows.map((win) => (
-            <AppWindow key={win.id} window={win}>
-              {APP_CONTENT[win.id] || undefined}
-            </AppWindow>
-          ))}
-        </div>
+        {windows.map((win) => (
+          <AppWindow key={win.id} window={win}>
+            {APP_CONTENT[win.id] || undefined}
+          </AppWindow>
+        ))}
       </div>
 
       <NotificationTray />
