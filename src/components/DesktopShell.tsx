@@ -44,12 +44,16 @@ const DesktopShell = ({ userName, role }: DesktopShellProps) => {
     return () => clearTimeout(timer);
   }, [userName, addNotification]);
 
-  // Auto-open Focus Dashboard for IC roles
+  // Auto-open Focus Dashboard for IC roles, Command Center for leads
   useEffect(() => {
-    if (IC_ROLES.includes(role) && !hasAutoOpened.current) {
+    if (!hasAutoOpened.current) {
       hasAutoOpened.current = true;
       const timer = setTimeout(() => {
-        openWindow("focus", "Focus Mode");
+        if (IC_ROLES.includes(role)) {
+          openWindow("focus", "Focus Mode");
+        } else if (LEAD_ROLES.includes(role)) {
+          openWindow("command-center", "Command Center");
+        }
       }, 800);
       return () => clearTimeout(timer);
     }
