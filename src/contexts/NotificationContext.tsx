@@ -4,7 +4,6 @@ export type NotificationPriority = "p0" | "p1" | "p2" | "info";
 
 export interface Notification {
   id: string;
-  icon: string;
   message: string;
   priority: NotificationPriority;
   timestamp: number;
@@ -12,7 +11,7 @@ export interface Notification {
 
 interface NotificationContextType {
   notifications: Notification[];
-  addNotification: (icon: string, message: string, priority?: NotificationPriority) => void;
+  addNotification: (message: string, priority?: NotificationPriority) => void;
   dismissNotification: (id: string) => void;
 }
 
@@ -33,18 +32,11 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const addNotification = useCallback(
-    (icon: string, message: string, priority: NotificationPriority = "info") => {
+    (message: string, priority: NotificationPriority = "info") => {
       const id = `notif-${++notifId}`;
-      const notification: Notification = {
-        id,
-        icon,
-        message,
-        priority,
-        timestamp: Date.now(),
-      };
+      const notification: Notification = { id, message, priority, timestamp: Date.now() };
       setNotifications((prev) => [...prev, notification]);
 
-      // P0 stays until dismissed; others auto-dismiss after 5s
       if (priority !== "p0") {
         timersRef.current[id] = setTimeout(() => {
           dismissNotification(id);
