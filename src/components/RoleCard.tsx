@@ -1,12 +1,14 @@
+import { LucideIcon } from "lucide-react";
+
 interface RoleCardProps {
-  emoji: string;
+  icon: LucideIcon;
   title: string;
   description: string;
   selected: boolean;
   onClick: () => void;
 }
 
-const RoleCard = ({ emoji, title, description, selected, onClick }: RoleCardProps) => {
+const RoleCard = ({ icon: Icon, title, description, selected, onClick }: RoleCardProps) => {
   return (
     <button
       onClick={onClick}
@@ -15,12 +17,12 @@ const RoleCard = ({ emoji, title, description, selected, onClick }: RoleCardProp
         w-full max-w-[180px]
         ${
           selected
-            ? "border-primary bg-primary/10 shadow-[0_0_20px_hsl(36_90%_55%/0.15)]"
-            : "border-steel-border bg-surface hover:border-primary/60 hover:shadow-[0_0_15px_hsl(36_90%_55%/0.1)] hover:-translate-y-1"
+            ? "border-primary/60 bg-primary/5 shadow-[0_0_20px_hsl(36_90%_55%/0.1)]"
+            : "border-steel-border bg-surface hover:border-muted-foreground/30 hover:-translate-y-0.5"
         }
       `}
     >
-      <span className="text-3xl">{emoji}</span>
+      <Icon className={`w-6 h-6 ${selected ? "text-primary" : "text-muted-foreground group-hover:text-foreground"} transition-colors`} />
       <span className="font-display font-semibold text-sm tracking-wider text-foreground uppercase">
         {title}
       </span>
