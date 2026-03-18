@@ -67,6 +67,42 @@
   body {
     @apply bg-background text-foreground font-body antialiased;
   }
+
+  /* Custom dark scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted));
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.5);
+  }
+  ::-webkit-scrollbar-corner {
+    background: hsl(var(--background));
+  }
+}
+
+/* P0 pulsing red border */
+@keyframes p0-pulse {
+  0%, 100% {
+    border-color: hsl(var(--destructive) / 0.4);
+    box-shadow: 0 0 0 0 hsl(var(--destructive) / 0.2);
+  }
+  50% {
+    border-color: hsl(var(--destructive) / 0.8);
+    box-shadow: 0 0 12px 2px hsl(var(--destructive) / 0.15);
+  }
+}
+
+.p0-pulse-border {
+  animation: p0-pulse 2s ease-in-out infinite;
+  border-color: hsl(var(--destructive) / 0.6);
 }
 
 /* Star particle animation */

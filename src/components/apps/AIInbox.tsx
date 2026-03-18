@@ -64,7 +64,7 @@ const PRIORITY_BADGE: Record<Priority, string> = {
 };
 
 const PRIORITY_RING: Record<Priority, string> = {
-  P0: "ring-1 ring-destructive/40 animate-pulse",
+  P0: "p0-pulse-border border-destructive/60",
   P1: "",
   P2: "",
 };

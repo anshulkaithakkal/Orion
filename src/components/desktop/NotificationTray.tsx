@@ -18,7 +18,7 @@ const NotificationTray = () => {
       {notifications.map((notif) => (
         <div
           key={notif.id}
-          className={`flex items-start gap-3 px-4 py-3 bg-surface/95 backdrop-blur-sm border border-steel-border rounded-lg shadow-[0_4px_20px_rgba(0,0,0,0.3)] animate-slide-in-right ${PRIORITY_STYLES[notif.priority]}`}
+          className={`flex items-start gap-3 px-4 py-3 bg-surface/95 backdrop-blur-md border border-steel-border rounded-lg shadow-[0_4px_20px_rgba(0,0,0,0.4)] transition-all duration-300 animate-slide-in-right ${PRIORITY_STYLES[notif.priority]} ${notif.priority === "p0" ? "p0-pulse-border" : ""}`}
         >
           <p className="text-xs text-foreground/80 leading-relaxed flex-1">{notif.message}</p>
           <button
