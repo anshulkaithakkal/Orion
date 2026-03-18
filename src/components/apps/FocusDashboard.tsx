@@ -147,13 +147,13 @@ const FocusDashboard = () => {
           className="flex items-center gap-3 cursor-pointer group"
         >
           <div
-            className={`relative w-14 h-7 rounded-full transition-colors duration-300 ${
-              deepFocus ? "bg-primary shadow-[0_0_16px_hsl(var(--primary)/0.4)]" : "bg-muted"
+            className={`relative w-14 h-7 rounded-full transition-all duration-500 ease-out ${
+              deepFocus ? "bg-primary shadow-[0_0_20px_hsl(var(--primary)/0.5),0_0_40px_hsl(var(--primary)/0.2)]" : "bg-muted"
             }`}
           >
             <div
-              className={`absolute top-0.5 w-6 h-6 rounded-full bg-foreground transition-all duration-300 ${
-                deepFocus ? "left-[calc(100%-1.625rem)]" : "left-0.5"
+              className={`absolute top-0.5 w-6 h-6 rounded-full transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                deepFocus ? "left-[calc(100%-1.625rem)] bg-primary-foreground scale-110" : "left-0.5 bg-foreground scale-100"
               }`}
             />
           </div>

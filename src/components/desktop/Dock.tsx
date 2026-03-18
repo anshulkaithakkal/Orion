@@ -56,12 +56,16 @@ const Dock = () => {
               onClick={() =>
                 isOpen ? focusWindow(app.id) : openWindow(app.id, app.title)
               }
-              className="relative w-9 h-9 flex items-center justify-center rounded-lg hover:bg-muted/40 transition-all duration-150 cursor-pointer"
+              className={`relative w-9 h-9 flex items-center justify-center rounded-lg transition-all duration-200 cursor-pointer ${
+                isOpen
+                  ? "bg-primary/10 shadow-[0_0_8px_hsl(var(--primary)/0.15)]"
+                  : "hover:bg-muted/40"
+              }`}
               title={app.title}
             >
-              <Icon className={`w-4 h-4 ${isOpen ? "text-foreground" : "text-muted-foreground"} transition-colors`} />
+              <Icon className={`w-4 h-4 transition-colors duration-200 ${isOpen ? "text-primary" : "text-muted-foreground hover:text-foreground"}`} />
               {isOpen && (
-                <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary" />
+                <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary shadow-[0_0_4px_hsl(var(--primary)/0.8)]" />
               )}
             </button>
           );
