@@ -100,7 +100,7 @@ const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) 
 
       <div className="absolute inset-0 z-20 pointer-events-none">
         {windows.map((win) => {
-          const NO_PADDING_APPS = ["orion"];
+          const NO_PADDING_APPS = ["orion", "messages"];
           return (
             <AppWindow key={win.id} window={win} noPadding={NO_PADDING_APPS.includes(win.id)}>
               <ErrorBoundary fallbackLabel={`${win.title} encountered an error`}>

@@ -13,6 +13,7 @@ export const DESKTOP_APPS: AppConfig[] = [
   { id: "ai-inbox", icon: Bot, title: "AI Inbox" },
   { id: "orion", icon: Sparkles, title: "Orion Assistant" },
   { id: "command-center", icon: LayoutDashboard, title: "Command Center", roles: ["lead", "admin"] },
+  { id: "messages", icon: MessageCircle, title: "Orion Messages" },
   { id: "digest", icon: Newspaper, title: "Digest" },
   { id: "admin", icon: ShieldCheck, title: "Admin Panel", roles: ["admin"] },
   { id: "settings", icon: Settings, title: "Settings" },
