@@ -125,6 +125,7 @@ const Pricing = () => {
               </ul>
 
               <button
+                onClick={() => plan.name === "Enterprise" ? window.location.href = "mailto:sales@orion.app" : navigate("/app")}
                 className={`w-full py-2.5 rounded-lg text-sm font-medium tracking-wide transition-all duration-200 cursor-pointer ${
                   plan.highlight
                     ? "bg-primary text-primary-foreground hover:bg-primary/90"
