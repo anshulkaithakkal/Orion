@@ -4,10 +4,13 @@ import StarField from "@/components/StarField";
 import OrionLogo from "@/components/OrionLogo";
 import RoleCard from "@/components/RoleCard";
 import DesktopShell from "@/components/DesktopShell";
+import BootSequence from "@/components/BootSequence";
+import LoginPage from "@/components/auth/LoginPage";
 import SiteHeader from "@/components/marketing/SiteHeader";
 import SiteFooter from "@/components/marketing/SiteFooter";
 import { WindowProvider } from "@/contexts/WindowContext";
 import { NotificationProvider } from "@/contexts/NotificationContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "react-router-dom";
 
 const ROLES = [
@@ -36,32 +39,145 @@ const HOW_IT_WORKS = [
   { step: "03", icon: Bot, title: "Let AI Handle the Rest", desc: "Orion reads, summarizes, and drafts replies. You approve with one click." },
 ];
 
+type AppMode = "landing" | "demo-select" | "login" | "booting" | "desktop" | "auth-booting" | "auth-desktop";
+
 const Index = () => {
-  const [name, setName] = useState("");
-  const [selectedRole, setSelectedRole] = useState<string | null>(null);
-  const [booting, setBooting] = useState(false);
-  const [booted, setBooted] = useState(false);
+  const { profile, signOut } = useAuth();
+  const [mode, setMode] = useState<AppMode>("landing");
+  const [demoName, setDemoName] = useState("");
+  const [demoRole, setDemoRole] = useState<string | null>(null);
 
-  const handleBoot = () => {
-    if (!name.trim() || !selectedRole) return;
-    setBooting(true);
-    setTimeout(() => {
-      setBooted(true);
-    }, 800);
-  };
+  // Authenticated user flow
+  if (profile && (mode === "landing" || mode === "login")) {
+    // User just logged in — start boot sequence
+    return (
+      <BootSequence
+        userName={profile.display_name}
+        onComplete={() => setMode("auth-desktop")}
+      />
+    );
+  }
 
-  if (booted) {
+  if (mode === "auth-desktop" && profile) {
     return (
       <WindowProvider>
         <NotificationProvider>
-          <DesktopShell userName={name} role={selectedRole!} />
+          <DesktopShell
+            userName={profile.display_name}
+            role={profile.role}
+            onSignOut={signOut}
+          />
         </NotificationProvider>
       </WindowProvider>
     );
   }
 
+  // Login page
+  if (mode === "login") {
+    return <LoginPage onDemoMode={() => setMode("demo-select")} />;
+  }
+
+  // Demo boot sequence
+  if (mode === "booting") {
+    return (
+      <BootSequence
+        userName={demoName}
+        onComplete={() => setMode("desktop")}
+      />
+    );
+  }
+
+  // Demo desktop
+  if (mode === "desktop") {
+    return (
+      <WindowProvider>
+        <NotificationProvider>
+          <DesktopShell userName={demoName} role={demoRole!} isDemo />
+        </NotificationProvider>
+      </WindowProvider>
+    );
+  }
+
+  // Demo role select
+  if (mode === "demo-select") {
+    return (
+      <div className="relative min-h-screen bg-background overflow-hidden">
+        <StarField />
+        <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4">
+          <div className="max-w-4xl mx-auto text-center space-y-10">
+            <div className="animate-[fade-in_1s_ease-out]">
+              <OrionLogo />
+            </div>
+            <div className="space-y-3 animate-[fade-in_0.6s_ease-out_0.2s_both]">
+              <span className="inline-block text-[10px] font-display font-semibold tracking-widest uppercase px-3 py-1 rounded-full bg-secondary/10 text-secondary border border-secondary/20 mb-2">
+                Demo Mode
+              </span>
+              <p className="text-muted-foreground text-sm">
+                Explore Orion with sample data. No account required.
+              </p>
+            </div>
+
+            <div className="animate-[fade-in_0.6s_ease-out_0.3s_both]">
+              <label className="block text-xs text-muted-foreground mb-3 font-display tracking-widest uppercase">
+                Your Name
+              </label>
+              <input
+                type="text"
+                value={demoName}
+                onChange={(e) => setDemoName(e.target.value)}
+                placeholder="Enter your name..."
+                className="w-full max-w-sm mx-auto block bg-transparent border-b border-steel-border text-foreground text-center text-lg py-3 px-4 placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/60 transition-colors duration-300"
+              />
+            </div>
+
+            <div className="animate-[fade-in_0.6s_ease-out_0.4s_both]">
+              <p className="text-xs text-muted-foreground mb-5 font-display tracking-widest uppercase">
+                Select your role
+              </p>
+              <div className="flex flex-wrap justify-center gap-4">
+                {ROLES.map((role) => (
+                  <RoleCard
+                    key={role.id}
+                    icon={role.icon}
+                    title={role.title}
+                    description={role.description}
+                    selected={demoRole === role.id}
+                    onClick={() => setDemoRole(role.id)}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-center gap-4 animate-[fade-in_0.6s_ease-out_0.5s_both]">
+              <button
+                onClick={() => {
+                  if (demoName.trim() && demoRole) setMode("booting");
+                }}
+                disabled={!demoName.trim() || !demoRole}
+                className={`font-display font-semibold text-sm tracking-widest uppercase px-10 py-3.5 rounded-lg transition-all duration-300 ${
+                  demoName.trim() && demoRole
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-[0_0_20px_hsl(var(--primary)/0.3)] cursor-pointer"
+                    : "bg-muted text-muted-foreground cursor-not-allowed"
+                }`}
+              >
+                Boot into Orion
+              </button>
+              <button
+                onClick={() => setMode("landing")}
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              >
+                Back
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Landing page
   return (
-    <div className={`relative min-h-screen bg-background overflow-hidden ${booting ? "animate-boot-out" : ""}`}>
+    <div className="relative min-h-screen bg-background overflow-hidden">
       <StarField />
       <SiteHeader />
 
@@ -79,51 +195,19 @@ const Index = () => {
             </p>
           </div>
 
-          <div className="animate-[fade-in_1s_ease-out_0.5s_both]">
-            <label className="block text-xs text-muted-foreground mb-3 font-display tracking-widest uppercase">
-              Who are you?
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Enter your name..."
-              className="w-full max-w-sm mx-auto block bg-transparent border-b border-steel-border text-foreground text-center text-lg py-3 px-4 placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/60 transition-colors duration-300"
-            />
-          </div>
-
-          <div className="animate-[fade-in_1s_ease-out_0.7s_both]">
-            <p className="text-xs text-muted-foreground mb-5 font-display tracking-widest uppercase">
-              Select your role
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
-              {ROLES.map((role) => (
-                <RoleCard
-                  key={role.id}
-                  icon={role.icon}
-                  title={role.title}
-                  description={role.description}
-                  selected={selectedRole === role.id}
-                  onClick={() => setSelectedRole(role.id)}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="animate-[fade-in_1s_ease-out_0.9s_both]">
+          {/* Two CTAs */}
+          <div className="flex items-center justify-center gap-4 animate-[fade-in_1s_ease-out_0.5s_both]">
             <button
-              onClick={handleBoot}
-              disabled={!name.trim() || !selectedRole}
-              className={`
-                font-display font-semibold text-sm tracking-widest uppercase px-10 py-3.5 rounded-lg transition-all duration-300
-                ${
-                  name.trim() && selectedRole
-                    ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-[0_0_20px_hsl(var(--primary)/0.3)] cursor-pointer"
-                    : "bg-muted text-muted-foreground cursor-not-allowed"
-                }
-              `}
+              onClick={() => setMode("login")}
+              className="font-display font-semibold text-sm tracking-widest uppercase px-8 py-3.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-[0_0_20px_hsl(var(--primary)/0.3)] transition-all duration-300 cursor-pointer"
             >
-              Boot into Orion
+              Sign In
+            </button>
+            <button
+              onClick={() => setMode("demo-select")}
+              className="font-display font-semibold text-sm tracking-widest uppercase px-8 py-3.5 rounded-lg border border-steel-border text-foreground hover:bg-muted/50 hover:border-muted-foreground/30 transition-all duration-300 cursor-pointer"
+            >
+              Try Demo
             </button>
           </div>
         </div>
@@ -227,7 +311,7 @@ const Index = () => {
               View Pricing
             </Link>
             <button
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              onClick={() => setMode("demo-select")}
               className="px-8 py-3 rounded-lg border border-steel-border text-foreground font-display font-semibold text-sm tracking-widest uppercase hover:bg-muted/50 hover:border-muted-foreground/30 transition-all cursor-pointer"
             >
               Try Demo

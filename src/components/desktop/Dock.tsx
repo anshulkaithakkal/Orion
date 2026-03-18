@@ -2,16 +2,22 @@ import { useState, useEffect } from "react";
 import { useUser } from "@/contexts/UserContext";
 import { useWindows } from "@/contexts/WindowContext";
 import { DESKTOP_APPS } from "@/config/apps";
-import { Shield } from "lucide-react";
+import { Shield, LogOut } from "lucide-react";
 
 const ROLE_LABELS: Record<string, string> = {
   engineer: "Engineer",
   analyst: "Analyst",
   designer: "Designer",
   lead: "Team Lead",
+  admin: "Admin",
 };
 
-const Dock = () => {
+interface DockProps {
+  isDemo?: boolean;
+  onSignOut?: () => void;
+}
+
+const Dock = ({ isDemo, onSignOut }: DockProps) => {
   const { user } = useUser();
   const { windows, openWindow, focusWindow } = useWindows();
   const [clock, setClock] = useState(new Date());
@@ -30,6 +36,9 @@ const Dock = () => {
 
   const openWindowIds = windows.map((w) => w.id);
 
+  // Count unread AI inbox items
+  const aiInboxBadge = !openWindowIds.includes("ai-inbox") ? 3 : 0;
+
   return (
     <div className="absolute bottom-0 left-0 right-0 z-50 h-[52px] bg-[hsl(222_47%_8%/0.9)] backdrop-blur-xl border-t border-steel-border flex items-center justify-between px-5 transition-all duration-300">
       {/* Left: Orion Shield */}
@@ -43,6 +52,11 @@ const Dock = () => {
           <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
         </span>
         <span className="text-[10px] text-primary/80 font-medium">Active</span>
+        {isDemo && (
+          <span className="text-[8px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary font-medium tracking-wider uppercase ml-1">
+            DEMO
+          </span>
+        )}
       </div>
 
       {/* Center: App Icons */}
@@ -50,6 +64,7 @@ const Dock = () => {
         {DESKTOP_APPS.map((app) => {
           const isOpen = openWindowIds.includes(app.id);
           const Icon = app.icon;
+          const badge = app.id === "ai-inbox" ? aiInboxBadge : 0;
           return (
             <button
               key={app.id}
@@ -67,12 +82,17 @@ const Dock = () => {
               {isOpen && (
                 <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary shadow-[0_0_4px_hsl(var(--primary)/0.8)]" />
               )}
+              {badge > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-destructive text-destructive-foreground text-[8px] font-bold flex items-center justify-center shadow-[0_0_6px_hsl(var(--destructive)/0.4)]">
+                  {badge}
+                </span>
+              )}
             </button>
           );
         })}
       </div>
 
-      {/* Right: Clock + User */}
+      {/* Right: Clock + User + Sign Out */}
       <div className="flex items-center gap-4 min-w-[180px] justify-end">
         <span className="text-[11px] text-muted-foreground font-mono tabular-nums">{timeStr}</span>
         {user && (
@@ -82,6 +102,15 @@ const Dock = () => {
               {ROLE_LABELS[user.role] || user.role}
             </span>
           </div>
+        )}
+        {onSignOut && (
+          <button
+            onClick={onSignOut}
+            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+            title="Sign Out"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+          </button>
         )}
       </div>
     </div>
