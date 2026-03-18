@@ -9,6 +9,8 @@ import AIInbox from "@/components/apps/AIInbox";
 import CommandCenter from "@/components/apps/CommandCenter";
 import DigestRouter from "@/components/apps/DigestRouter";
 import AdminPanel from "@/components/apps/AdminPanel";
+import OrionAssistant from "@/components/apps/OrionAssistant";
+import SettingsPanel from "@/components/apps/SettingsPanel";
 import { useUser } from "@/contexts/UserContext";
 import { useWindows } from "@/contexts/WindowContext";
 import { useNotifications } from "@/contexts/NotificationContext";
