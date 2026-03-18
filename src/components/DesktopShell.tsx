@@ -34,6 +34,7 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
   "ai-inbox": <AIInbox />,
   "command-center": <CommandCenter />,
   messages: <OrionMessages />,
+  calendar: <OrionCalendar />,
   digest: <DigestRouter />,
   admin: <AdminPanel />,
   orion: <OrionAssistant />,
