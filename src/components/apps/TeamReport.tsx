@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { BarChart3, Trophy, AlertTriangle, Lightbulb, CalendarDays, Copy, X } from "lucide-react";
 import { useWindows } from "@/contexts/WindowContext";
 import TypingIndicator from "@/components/ui/TypingIndicator";
-import { useWindows } from "@/contexts/WindowContext";
 
 const REPORT_SECTIONS = [
   {

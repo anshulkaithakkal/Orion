@@ -3,7 +3,6 @@ import { CheckCircle, Mail, Search, Target, Copy, X } from "lucide-react";
 import { useUser } from "@/contexts/UserContext";
 import { useWindows } from "@/contexts/WindowContext";
 import TypingIndicator from "@/components/ui/TypingIndicator";
-import { useWindows } from "@/contexts/WindowContext";
 
 const DIGEST_SECTIONS = [
   {
