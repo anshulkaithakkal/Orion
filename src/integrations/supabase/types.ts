@@ -14,6 +14,75 @@ export type Database = {
   }
   public: {
     Tables: {
+      focus_sessions: {
+        Row: {
+          deep_focus: boolean
+          ended_at: string | null
+          id: string
+          interruptions: number
+          started_at: string
+          user_id: string
+        }
+        Insert: {
+          deep_focus?: boolean
+          ended_at?: string | null
+          id?: string
+          interruptions?: number
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          deep_focus?: boolean
+          ended_at?: string | null
+          id?: string
+          interruptions?: number
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      inbox_messages: {
+        Row: {
+          ai_summary: string | null
+          avatar_label: string
+          created_at: string
+          draft_reply: string | null
+          has_escalate: boolean
+          id: string
+          message: string
+          priority: string
+          sender: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          ai_summary?: string | null
+          avatar_label?: string
+          created_at?: string
+          draft_reply?: string | null
+          has_escalate?: boolean
+          id?: string
+          message: string
+          priority?: string
+          sender: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          ai_summary?: string | null
+          avatar_label?: string
+          created_at?: string
+          draft_reply?: string | null
+          has_escalate?: boolean
+          id?: string
+          message?: string
+          priority?: string
+          sender?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -35,6 +104,36 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           username?: string
+        }
+        Relationships: []
+      }
+      tasks: {
+        Row: {
+          created_at: string
+          done: boolean
+          estimate: string | null
+          id: string
+          priority: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          done?: boolean
+          estimate?: string | null
+          id?: string
+          priority?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          done?: boolean
+          estimate?: string | null
+          id?: string
+          priority?: string
+          title?: string
+          user_id?: string
         }
         Relationships: []
       }
