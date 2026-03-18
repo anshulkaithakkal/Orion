@@ -84,11 +84,14 @@ const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) 
       </div>
 
       <div className="absolute inset-0 z-20 pointer-events-none">
-        {windows.map((win) => (
-          <AppWindow key={win.id} window={win}>
-            {APP_CONTENT[win.id] || undefined}
-          </AppWindow>
-        ))}
+        {windows.map((win) => {
+          const NO_PADDING_APPS = ["orion"];
+          return (
+            <AppWindow key={win.id} window={win} noPadding={NO_PADDING_APPS.includes(win.id)}>
+              {APP_CONTENT[win.id] || undefined}
+            </AppWindow>
+          );
+        })}
       </div>
 
       <NotificationTray />
