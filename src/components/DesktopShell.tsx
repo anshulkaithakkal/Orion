@@ -13,6 +13,7 @@ import AdminPanel from "@/components/apps/AdminPanel";
 import OrionAssistant from "@/components/apps/OrionAssistant";
 import SettingsPanel from "@/components/apps/SettingsPanel";
 import OrionMessages from "@/components/apps/OrionMessages";
+import OrionCalendar from "@/components/apps/OrionCalendar";
 import { useUser } from "@/contexts/UserContext";
 import { useWindows } from "@/contexts/WindowContext";
 import { useNotifications } from "@/contexts/NotificationContext";
@@ -33,6 +34,7 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
   "ai-inbox": <AIInbox />,
   "command-center": <CommandCenter />,
   messages: <OrionMessages />,
+  calendar: <OrionCalendar />,
   digest: <DigestRouter />,
   admin: <AdminPanel />,
   orion: <OrionAssistant />,
@@ -100,7 +102,7 @@ const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) 
 
       <div className="absolute inset-0 z-20 pointer-events-none">
         {windows.map((win) => {
-          const NO_PADDING_APPS = ["orion", "messages"];
+          const NO_PADDING_APPS = ["orion", "messages", "calendar"];
           return (
             <AppWindow key={win.id} window={win} noPadding={NO_PADDING_APPS.includes(win.id)}>
               <ErrorBoundary fallbackLabel={`${win.title} encountered an error`}>
