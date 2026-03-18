@@ -90,10 +90,12 @@ const InboxCard = ({ msg, onApprove }: CardProps) => {
     >
       {/* Sent Overlay */}
       {status === "sent" && (
-        <div className="absolute inset-0 z-10 bg-success/10 border border-success/30 rounded-lg flex items-center justify-center">
-          <div className="flex items-center gap-2 text-success text-sm font-medium">
-            <Check className="w-4 h-4" />
-            Sent by Orion AI
+        <div className="absolute inset-0 z-10 bg-success/10 border border-success/30 rounded-lg flex items-center justify-center animate-fade-in">
+          <div className="flex flex-col items-center gap-2">
+            <div className="w-10 h-10 rounded-full bg-success/20 flex items-center justify-center animate-scale-in">
+              <Check className="w-5 h-5 text-success" />
+            </div>
+            <span className="text-success text-xs font-medium tracking-wider">Sent by Orion AI</span>
           </div>
         </div>
       )}
