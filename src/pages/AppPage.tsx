@@ -30,10 +30,11 @@ const AppPage = () => {
     );
   }
 
-  if (!profile && mode !== "login") {
-    // User signed out
-    setMode("login");
-  }
+  useEffect(() => {
+    if (!profile && !loading && mode !== "login") {
+      setMode("login");
+    }
+  }, [profile, loading, mode]);
 
   if (mode === "login" && !profile) {
     return <LoginPage onDemoMode={() => navigate("/demo")} />;

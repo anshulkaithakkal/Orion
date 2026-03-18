@@ -61,7 +61,9 @@ const Dock = ({ isDemo, onSignOut }: DockProps) => {
 
       {/* Center: App Icons */}
       <div className="flex items-center gap-0.5">
-        {DESKTOP_APPS.map((app) => {
+        {DESKTOP_APPS.filter(
+          (app) => !app.roles || (user && app.roles.includes(user.role))
+        ).map((app) => {
           const isOpen = openWindowIds.includes(app.id);
           const Icon = app.icon;
           const badge = app.id === "ai-inbox" ? aiInboxBadge : 0;

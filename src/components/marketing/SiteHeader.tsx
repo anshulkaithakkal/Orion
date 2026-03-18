@@ -37,7 +37,7 @@ const SiteHeader = () => {
         </nav>
 
         <Link
-          to="/"
+          to="/demo"
           className="text-xs font-display font-semibold tracking-widest uppercase px-5 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           Try Demo

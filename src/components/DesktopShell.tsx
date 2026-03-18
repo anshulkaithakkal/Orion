@@ -79,7 +79,7 @@ const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) 
 
       <div className="relative z-10 p-6 grid grid-cols-2 gap-1 w-fit">
         {visibleApps.map((app) => (
-          <DesktopIcon key={app.id} icon={app.icon} label={app.title} onDoubleClick={() => openWindow(app.id, app.title)} />
+          <DesktopIcon key={app.id} icon={app.icon} label={app.title} onClick={() => openWindow(app.id, app.title)} />
         ))}
       </div>
 
