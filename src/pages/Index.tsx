@@ -3,6 +3,8 @@ import StarField from "@/components/StarField";
 import OrionLogo from "@/components/OrionLogo";
 import RoleCard from "@/components/RoleCard";
 import DesktopShell from "@/components/DesktopShell";
+import { WindowProvider } from "@/contexts/WindowContext";
+import { NotificationProvider } from "@/contexts/NotificationContext";
 
 const ROLES = [
   { id: "engineer", emoji: "💻", title: "Engineer", description: "Deep work, zero noise" },
@@ -12,26 +14,10 @@ const ROLES = [
 ];
 
 const FEATURES = [
-  {
-    icon: "⚡",
-    title: "Zero Friction Workflow",
-    desc: "Every tool your team needs, unified in one environment. No tab juggling, no context switching.",
-  },
-  {
-    icon: "🧠",
-    title: "Reduced Mental Tax",
-    desc: "Intelligent workspace that adapts to your role—surface what matters, hide what doesn't.",
-  },
-  {
-    icon: "📈",
-    title: "Measurable Productivity",
-    desc: "Teams using Orion report 40% fewer interruptions and 2x faster project turnaround.",
-  },
-  {
-    icon: "🔒",
-    title: "Enterprise Ready",
-    desc: "SOC 2 compliant, SSO, granular permissions. Built for teams that ship serious software.",
-  },
+  { icon: "⚡", title: "Zero Friction Workflow", desc: "Every tool your team needs, unified in one environment. No tab juggling, no context switching." },
+  { icon: "🧠", title: "Reduced Mental Tax", desc: "Intelligent workspace that adapts to your role—surface what matters, hide what doesn't." },
+  { icon: "📈", title: "Measurable Productivity", desc: "Teams using Orion report 40% fewer interruptions and 2x faster project turnaround." },
+  { icon: "🔒", title: "Enterprise Ready", desc: "SOC 2 compliant, SSO, granular permissions. Built for teams that ship serious software." },
 ];
 
 const Index = () => {
@@ -49,22 +35,25 @@ const Index = () => {
   };
 
   if (booted) {
-    return <DesktopShell userName={name} role={selectedRole!} />;
+    return (
+      <WindowProvider>
+        <NotificationProvider>
+          <DesktopShell userName={name} role={selectedRole!} />
+        </NotificationProvider>
+      </WindowProvider>
+    );
   }
 
   return (
     <div className={`relative min-h-screen bg-background overflow-hidden ${booting ? "animate-boot-out" : ""}`}>
       <StarField />
 
-      {/* Hero Section */}
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4">
         <div className="max-w-4xl mx-auto text-center space-y-10">
-          {/* Logo */}
           <div className="animate-[fade-in_1s_ease-out]">
             <OrionLogo />
           </div>
 
-          {/* Tagline */}
           <div className="space-y-3 animate-[fade-in_1s_ease-out_0.3s_both]">
             <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto leading-relaxed">
               The workspace OS that eliminates friction. <br />
@@ -72,7 +61,6 @@ const Index = () => {
             </p>
           </div>
 
-          {/* Name Input */}
           <div className="animate-[fade-in_1s_ease-out_0.5s_both]">
             <label className="block text-sm text-muted-foreground mb-3 font-display tracking-wider uppercase">
               Who are you?
@@ -86,7 +74,6 @@ const Index = () => {
             />
           </div>
 
-          {/* Role Cards */}
           <div className="animate-[fade-in_1s_ease-out_0.7s_both]">
             <p className="text-sm text-muted-foreground mb-5 font-display tracking-wider uppercase">
               Select your role
@@ -105,7 +92,6 @@ const Index = () => {
             </div>
           </div>
 
-          {/* Boot Button */}
           <div className="animate-[fade-in_1s_ease-out_0.9s_both]">
             <button
               onClick={handleBoot}
@@ -124,7 +110,6 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Features Section */}
         <div className="relative z-10 w-full max-w-5xl mx-auto mt-32 mb-20 px-4 animate-[fade-in_1s_ease-out_1.1s_both]">
           <h2 className="font-display font-bold text-2xl md:text-3xl tracking-wider text-center text-foreground uppercase mb-4">
             Why Teams Choose Orion
