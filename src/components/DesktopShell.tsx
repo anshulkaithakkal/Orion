@@ -6,6 +6,7 @@ import Dock from "@/components/desktop/Dock";
 import NotificationTray from "@/components/desktop/NotificationTray";
 import FocusDashboard from "@/components/apps/FocusDashboard";
 import AIInbox from "@/components/apps/AIInbox";
+import CommandCenter from "@/components/apps/CommandCenter";
 import { useUser } from "@/contexts/UserContext";
 import { useWindows } from "@/contexts/WindowContext";
 import { useNotifications } from "@/contexts/NotificationContext";
@@ -17,10 +18,12 @@ interface DesktopShellProps {
 }
 
 const IC_ROLES = ["engineer", "analyst", "designer"];
+const LEAD_ROLES = ["team-lead"];
 
 const APP_CONTENT: Record<string, React.ReactNode> = {
   focus: <FocusDashboard />,
   "ai-inbox": <AIInbox />,
+  "command-center": <CommandCenter />,
 };
 
 const DesktopShell = ({ userName, role }: DesktopShellProps) => {
