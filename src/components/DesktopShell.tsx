@@ -5,6 +5,7 @@ import AppWindow from "@/components/desktop/AppWindow";
 import Dock from "@/components/desktop/Dock";
 import NotificationTray from "@/components/desktop/NotificationTray";
 import FocusDashboard from "@/components/apps/FocusDashboard";
+import AIInbox from "@/components/apps/AIInbox";
 import { useUser } from "@/contexts/UserContext";
 import { useWindows } from "@/contexts/WindowContext";
 import { useNotifications } from "@/contexts/NotificationContext";
@@ -19,6 +20,7 @@ const IC_ROLES = ["engineer", "analyst", "designer"];
 
 const APP_CONTENT: Record<string, React.ReactNode> = {
   focus: <FocusDashboard />,
+  "ai-inbox": <AIInbox />,
 };
 
 const DesktopShell = ({ userName, role }: DesktopShellProps) => {
