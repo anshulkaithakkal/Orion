@@ -31,7 +31,7 @@ const Dock = () => {
   const openWindowIds = windows.map((w) => w.id);
 
   return (
-    <div className="absolute bottom-0 left-0 right-0 z-50 h-[52px] bg-[hsl(222_47%_8%/0.9)] backdrop-blur-xl border-t border-steel-border flex items-center justify-between px-5">
+    <div className="absolute bottom-0 left-0 right-0 z-50 h-[52px] bg-[hsl(222_47%_8%/0.9)] backdrop-blur-xl border-t border-steel-border flex items-center justify-between px-5 transition-all duration-300">
       {/* Left: Orion Shield */}
       <div className="flex items-center gap-2 min-w-[180px]">
         <Shield className="w-3.5 h-3.5 text-muted-foreground" />

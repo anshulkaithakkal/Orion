@@ -63,7 +63,7 @@ const DesktopShell = ({ userName, role }: DesktopShellProps) => {
 
   return (
     <div className="relative h-screen w-screen bg-background overflow-hidden animate-boot-in">
-      <StarField />
+      <StarField parallax />
 
       {/* Desktop Icons */}
       <div className="relative z-10 p-6 grid grid-cols-2 gap-1 w-fit">
