@@ -8,6 +8,7 @@ import FocusDashboard from "@/components/apps/FocusDashboard";
 import AIInbox from "@/components/apps/AIInbox";
 import CommandCenter from "@/components/apps/CommandCenter";
 import DigestRouter from "@/components/apps/DigestRouter";
+import AdminPanel from "@/components/apps/AdminPanel";
 import { useUser } from "@/contexts/UserContext";
 import { useWindows } from "@/contexts/WindowContext";
 import { useNotifications } from "@/contexts/NotificationContext";
@@ -28,6 +29,7 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
   "ai-inbox": <AIInbox />,
   "command-center": <CommandCenter />,
   digest: <DigestRouter />,
+  admin: <AdminPanel />,
 };
 
 const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) => {
@@ -37,10 +39,9 @@ const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) 
   const hasAutoOpened = useRef(false);
 
   useEffect(() => {
-    setUser({ name: userName, role });
-  }, [userName, role, setUser]);
+    setUser({ name: userName, role, isDemo });
+  }, [userName, role, isDemo, setUser]);
 
-  // Welcome notification
   useEffect(() => {
     const timer = setTimeout(() => {
       const demoTag = isDemo ? " (Demo Mode)" : "";
@@ -49,7 +50,6 @@ const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) 
     return () => clearTimeout(timer);
   }, [userName, isDemo, addNotification]);
 
-  // Auto-open Focus Dashboard for IC roles, Command Center for leads/admin
   useEffect(() => {
     if (!hasAutoOpened.current) {
       hasAutoOpened.current = true;
@@ -64,23 +64,21 @@ const DesktopShell = ({ userName, role, isDemo, onSignOut }: DesktopShellProps) 
     }
   }, [role, openWindow]);
 
+  // Filter desktop apps by role
+  const visibleApps = DESKTOP_APPS.filter(
+    (app) => !app.roles || app.roles.includes(role)
+  );
+
   return (
     <div className="relative h-screen w-screen bg-background overflow-hidden animate-boot-in">
       <StarField parallax />
 
-      {/* Desktop Icons */}
       <div className="relative z-10 p-6 grid grid-cols-2 gap-1 w-fit">
-        {DESKTOP_APPS.map((app) => (
-          <DesktopIcon
-            key={app.id}
-            icon={app.icon}
-            label={app.title}
-            onDoubleClick={() => openWindow(app.id, app.title)}
-          />
+        {visibleApps.map((app) => (
+          <DesktopIcon key={app.id} icon={app.icon} label={app.title} onDoubleClick={() => openWindow(app.id, app.title)} />
         ))}
       </div>
 
-      {/* Windows */}
       <div className="absolute inset-0 z-20 pointer-events-none">
         <div className="relative w-full h-full pointer-events-auto">
           {windows.map((win) => (
