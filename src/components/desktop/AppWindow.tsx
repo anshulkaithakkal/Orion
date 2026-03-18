@@ -38,7 +38,7 @@ const AppWindow = ({ window: win, children }: AppWindowProps) => {
         updateWindowPosition(win.id, position.x, position.y);
       }}
       onMouseDown={() => focusWindow(win.id)}
-      className="animate-window-open"
+      className="animate-window-open pointer-events-auto"
       bounds="parent"
     >
       <div className="flex flex-col h-full bg-surface border border-steel-border rounded-lg overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.4)]">

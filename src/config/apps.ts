@@ -1,5 +1,5 @@
 import { LucideIcon } from "lucide-react";
-import { Bot, CheckSquare, Crosshair, Users, Newspaper, Settings, LayoutDashboard, ShieldCheck } from "lucide-react";
+import { Bot, Crosshair, Users, Newspaper, LayoutDashboard, ShieldCheck, Sparkles, Settings } from "lucide-react";
 
 export interface AppConfig {
   id: string;
@@ -11,7 +11,9 @@ export interface AppConfig {
 export const DESKTOP_APPS: AppConfig[] = [
   { id: "focus", icon: Crosshair, title: "Focus Mode" },
   { id: "ai-inbox", icon: Bot, title: "AI Inbox" },
+  { id: "orion", icon: Sparkles, title: "Orion Assistant" },
   { id: "command-center", icon: LayoutDashboard, title: "Command Center", roles: ["lead", "admin"] },
   { id: "digest", icon: Newspaper, title: "Digest" },
   { id: "admin", icon: ShieldCheck, title: "Admin Panel", roles: ["admin"] },
+  { id: "settings", icon: Settings, title: "Settings" },
 ];
