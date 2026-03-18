@@ -15,12 +15,19 @@ const AppPage = () => {
   const [mode, setMode] = useState<AppMode>("login");
   const [hasBooted, setHasBooted] = useState(false);
 
-  // When profile loads and user hasn't booted yet, start boot
+  // When profile loads, start boot
   useEffect(() => {
     if (profile && !hasBooted && mode === "login") {
       setMode("booting");
     }
   }, [profile, hasBooted, mode]);
+
+  // When user signs out, reset to login
+  useEffect(() => {
+    if (!profile && !loading && mode !== "login") {
+      setMode("login");
+    }
+  }, [profile, loading, mode]);
 
   if (loading) {
     return (
@@ -29,12 +36,6 @@ const AppPage = () => {
       </div>
     );
   }
-
-  useEffect(() => {
-    if (!profile && !loading && mode !== "login") {
-      setMode("login");
-    }
-  }, [profile, loading, mode]);
 
   if (mode === "login" && !profile) {
     return <LoginPage onDemoMode={() => navigate("/demo")} />;
